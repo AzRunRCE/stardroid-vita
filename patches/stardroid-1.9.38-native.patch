@@ -1,0 +1,71 @@
+diff --git a/native/multiplayer.h b/native/multiplayer.h
+index 3748954..1cf8c26 100644
+--- a/native/multiplayer.h
++++ b/native/multiplayer.h
+@@ -75,8 +75,17 @@ static void net_restore(std::vector<uint8_t>& bytes) {
+ static uint64_t net_assets() {
+  uint64_t h=14695981039346656037ull;
+  for(int i=0;i<3;i++) {
+-  if(!archives[i].data)throw std::runtime_error("Missing multiplayer core data");
++  if(!archives[i].ready())throw std::runtime_error("Missing multiplayer core data");
++#ifdef __vita__
++  // Same FNV stream as the mapped version, read in chunks.
++  std::vector<uint8_t> chunk(64*1024);
++  for(size_t at=0;at<archives[i].size;at+=chunk.size()){
++   const size_t n=std::min(chunk.size(),archives[i].size-at);
++   archives[i].read(chunk.data(),at,n);h=native_save::hash_bytes(chunk.data(),n,h);
++  }
++#else
+   h=native_save::hash_bytes(archives[i].data,archives[i].size,h);
++#endif
+  }
+  return h;
+ }
+diff --git a/native/runtime.cpp b/native/runtime.cpp
+index 14dacea..f179743 100644
+--- a/native/runtime.cpp
++++ b/native/runtime.cpp
+@@ -5,19 +5,31 @@
+ #include <memory>
+ #include <vector>
+ #include <array>
++#ifdef __vita__
++#include "../vita/src/archive_vita.h"
++#else
+ #include <sys/mman.h>
++#endif
+ #include <sys/stat.h>
+ #include <fcntl.h>
+ #include <unistd.h>
+ #include "audio.h"
+ #include "../vendor/libsmacker/smacker.h"
++#ifndef __vita__
+ struct Archive {
+  int fd=-1;const uint8_t* data=nullptr;size_t size=0;
++ size_t base=0; // host tests (STARDROID_MPQ_BASE): where the MPQ starts, after a CD's installer
+  ~Archive(){close();}
+- void close(){if(data)munmap((void*)data,size);if(fd>=0)::close(fd);data=nullptr;fd=-1;size=0;}
+- void open(const std::string& path){close();if(path.empty())return;fd=::open(path.c_str(),O_RDONLY);if(fd<0)throw std::runtime_error("Cannot open "+path);struct stat s;if(fstat(fd,&s)||s.st_size<32)throw std::runtime_error("Invalid archive");size=s.st_size;auto* p=mmap(nullptr,size,PROT_READ,MAP_PRIVATE,fd,0);if(p==MAP_FAILED)throw std::runtime_error("Cannot map archive");data=(const uint8_t*)p;}
+- void read(void* dest,size_t offset,size_t count)const{if(!data||offset>size||count>size-offset)throw std::runtime_error("Archive read outside bounds");memcpy(dest,data+offset,count);}
++ bool ready()const{return data!=nullptr;}
++ void close(){if(data)munmap((void*)data,size+base);if(fd>=0)::close(fd);data=nullptr;fd=-1;size=0;base=0;}
++ void open(const std::string& path){close();if(path.empty())return;fd=::open(path.c_str(),O_RDONLY);if(fd<0)throw std::runtime_error("Cannot open "+path);struct stat s;if(fstat(fd,&s)||s.st_size<32)throw std::runtime_error("Invalid archive");size=s.st_size;auto* p=mmap(nullptr,size,PROT_READ,MAP_PRIVATE,fd,0);if(p==MAP_FAILED)throw std::runtime_error("Cannot map archive");data=(const uint8_t*)p;
++#ifdef STARDROID_MPQ_BASE
++  for(size_t at=0;at+32<=size&&at<=(4u<<20);at+=512)if(!memcmp(data+at,"MPQ\x1a",4)){base=at;size-=at;break;}
++#endif
++ }
++ void read(void* dest,size_t offset,size_t count)const{if(!data||offset>size||count>size-offset)throw std::runtime_error("Archive read outside bounds");memcpy(dest,data+base+offset,count);}
+ };
++#endif
+ static std::array<Archive,11> archives;
+ // One original-script opponent; -1 selects a practice game.
+ static int custom_bot_slot=1;
+@@ -94,7 +106,7 @@ static void close_game(){
+ }
+ #include "multiplayer.h"
+ #include "replay.h"
+-static void open_archive(int i,const std::string& path){if(i<0||i>=11)throw std::runtime_error("Invalid archive slot");readers[i].reset();archives[i].open(path);if(archives[i].data)readers[i].reset(new NativeMPQ(std::to_string(i).c_str()));}
++static void open_archive(int i,const std::string& path){if(i<0||i>=11)throw std::runtime_error("Invalid archive slot");readers[i].reset();archives[i].open(path);if(archives[i].ready())readers[i].reset(new NativeMPQ(std::to_string(i).c_str()));}
+ static bwgame::a_vector<uint8_t> read_asset(int index,const std::string& filename){
+  bwgame::a_vector<uint8_t> data;
+  auto read=[&](int i){auto* a=readers[i].get();if(!a||!a->mpq.file_exists(filename.c_str()))return false;

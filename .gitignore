@@ -1,0 +1,17 @@
+__pycache__/
+*.log
+*.vpk
+
+# Game data belongs to the player.
+*.mpq
+*.MPQ
+*.exe
+*.EXE
+*.scm
+*.scx
+*.smk
+*.wav
+*.pcx
+
+# The public package, without anything from the game.
+!download/StarDroid-Vita.vpk
