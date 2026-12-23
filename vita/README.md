@@ -316,7 +316,7 @@ d'un quart déplace de 22 px en une demi-seconde.
 - VPK : `StarDroid-2026-12-22-v0.02.vpk` (pour soi) et `StarDroid-Vita-public.vpk` (0.02).
 - Images du VPK public (icône, fond, LiveArea) : `vita/art/`, dessinées par le calcul par `vita/art/art.cpp`,
   sans rien prendre au jeu ni à une banque d'images. Pour les refaire : `g++ -O2 -std=c++17 vita/art/art.cpp -o art`,
-  `art DOSSIER` (15 s), puis `python vita/livearea.py --own DOSSIER` (PNG de 256 couleurs, demandés par la Vita).
+  `art DOSSIER` (30 s ; `art DOSSIER .6` pour un essai rapide), puis `python vita/livearea.py --own DOSSIER` (PNG de 256 couleurs, demandés par la Vita).
 
 ## Sélection rapide (2026-12-22)
 
