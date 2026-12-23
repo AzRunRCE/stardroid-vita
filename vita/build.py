@@ -6,9 +6,9 @@ Needs VitaSDK (VITASDK, default C:/vitasdk) with the sdl2 package:
 Options: --skip-prepare reuses native-engine/ as it is.
          --worst-case builds StarDroid-worst-case.vpk, which starts the test battle
          (battle.h) by itself 3 s into the game, for the step 6 measurement.
-         --public builds StarDroid-public.vpk, without the pictures taken from the game:
-         the only one that may be given to others.
-The LiveArea comes from livearea.py, when build-native/vita/livearea-src/title.ppm exists
+         --public builds StarDroid-public.vpk, with the port's own pictures (vita/art/) and
+         nothing from the game: the only one that may be given to others.
+The other's LiveArea comes from livearea.py, when build-native/vita/livearea-src/title.ppm exists
 (vita/tests/art_test.cpp writes it from the player's data).
 """
 import os
@@ -105,18 +105,18 @@ def main():
     run(tool('vita-elf-create'), stripped, OUT / 'StarDroid.velf')
     run(tool('vita-make-fself'), '-c', OUT / 'StarDroid.velf', OUT / 'eboot.bin')
     # ATTRIBUTE2=12 asks for the extended memory budget.
-    run(tool('vita-mksfoex'), '-s', 'TITLE_ID=' + TITLE_ID, '-s', 'APP_VER=00.01',
+    run(tool('vita-mksfoex'), '-s', 'TITLE_ID=' + TITLE_ID, '-s', 'APP_VER=00.02',
         '-d', 'ATTRIBUTE2=12', title, OUT / 'param.sfo')
     # The LiveArea (livearea.py), when the title picture was taken from the player's data.
     sys.path.insert(0, str(ROOT / 'vita'))
     import livearea
     if public:
-        print('LiveArea: none (public VPK)')
+        print('LiveArea: the port\'s own pictures (public VPK)')
     elif livearea.make():
         print('LiveArea: the game\'s title picture (this VPK is for the player alone)')
     else:
         print('LiveArea: none (%s missing)' % livearea.SOURCE)
-    pictures = [a for path, name in ([] if public else livearea.files()) for a in ('-a', '%s=%s' % (path.as_posix(), name))]
+    pictures = [a for path, name in (livearea.own_files() if public else livearea.files()) for a in ('-a', '%s=%s' % (path.as_posix(), name))]
     run(tool('vita-pack-vpk'), '-s', OUT / 'param.sfo', '-b', OUT / 'eboot.bin',
         '-a', '%s=map.scx' % (ROOT / 'app/src/main/assets/native/weave.scx').as_posix(),
         *pictures, vpk)

@@ -1,5 +1,7 @@
 # StarDroid Vita
 
+![StarDroid Vita](vita/art/pic0.png)
+
 Unofficial PS Vita port of [StarDroid](https://github.com/kinopiowarrior/StarDroid) by ToadWarrior,
 which plays classic StarCraft and Brood War with the [OpenBW](https://github.com/OpenBW/openbw) engine.
 
@@ -18,11 +20,17 @@ which plays classic StarCraft and Brood War with the [OpenBW](https://github.com
 Tested on a real console: skirmish, campaign, sound, and a network game between a Vita and a PC.
 Not tested yet: a game between two Vitas.
 
+## Changes
+
+- **0.02** (2026-12-23): the Zerg mission "The New Dominion" starts with the English CDs (its briefing
+  stopped with an error); icon and LiveArea pictures.
+- **0.01** (2026-12-22): first version.
+
 ## Install
 
 1. A Vita with HENkaku or Enso, unsafe homebrew enabled, and VitaShell.
 2. Download [StarDroid-Vita.vpk](https://github.com/AzRunRCE/stardroid-vita/raw/main/download/StarDroid-Vita.vpk)
-   (version 0.01) and install it with VitaShell.
+   (version 0.02) and install it with VitaShell.
 3. Copy these files from your PC copy (classic version, patched to 1.16.x; StarCraft: Remastered
    files do not work) to `ux0:data/StarDroid/`:
 
@@ -67,6 +75,9 @@ The package is `build-native/vita/StarDroid-public.vpk`. Set `VITASDK` if the SD
 - Alexandre Coderre-Chabot: the [Weave](https://github.com/acodcha/sc) map, included in the package
   unmodified, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - [VitaSDK](https://vitasdk.org) and SDL2
+
+The icon and the LiveArea pictures are original: `vita/art/art.cpp` computes them, with nothing taken
+from the game or from an image library.
 
 StarDroid's own notices: [THIRD_PARTY.md](https://github.com/kinopiowarrior/StarDroid/blob/main/THIRD_PARTY.md).
 

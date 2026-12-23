@@ -51,6 +51,18 @@ def fix_integer_widths():
             'std::conditional<bits <= 8, std::uint8_t,')
 
 
+def stop_full_sound_blocks():
+    # The English CD's briefing of "The New Dominion" (Zerg 3) has a voice whose compressed
+    # block holds more samples than the block has room for. The original's decoder stops
+    # there, with the block complete; the engine refused the file, and the mission with it.
+    path = 'native-engine/data_loading.h'
+    text = read(path)
+    old = 'if (output_size - out_pos < 2) error("decompress_adpcm: attempt to write past end");'
+    if text.count(old) != 3:
+        raise SystemExit('%s: expected three full-block checks, found %d' % (path, text.count(old)))
+    write(path, text.replace(old, 'if (output_size - out_pos < 2) return out_pos;'))
+
+
 def use_fast_drawing():
     """Route the per-pixel loops to vita/src/fast_draw.h."""
     write(UI, '#include "../../vita/src/fast_draw.h"\n' + read(UI))
@@ -641,6 +653,7 @@ def main():
     subprocess.run([sys.executable, str(ROOT / 'scripts/prepare_native.py')],
                    check=True, env=environment)
     fix_integer_widths()
+    stop_full_sound_blocks()
     use_fast_drawing()
     band_sprites()
     time_game_steps()

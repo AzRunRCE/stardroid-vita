@@ -481,6 +481,31 @@ int main(int argc, char** argv) {
 			wait(60);
 			check(marines[0]->sprite->position != where || marines[5]->sprite->position != where, "and they obey");
 
+			// Tanks and goliaths: their turrets are units of their own, never picked.
+			{
+				std::vector<bwgame::unit_t*> machines;
+				const auto park = camp + bwgame::xy(side * 40, 60);
+				for (int i = 0; i != 4; ++i)
+					if (auto* u = g_ui->trigger_create_unit(g_ui->get_unit_type(i % 2 ? UnitTypes::Terran_Goliath : UnitTypes::Terran_Siege_Tank_Tank_Mode), park + bwgame::xy(i * side * 40, 0), g_ui->my_player)) machines.push_back(u);
+				wait(10);
+				int turrets = 0, taken = 0, picked = 0;
+				for (auto* u : bwgame::ptr(g_ui->st.player_units[g_ui->my_player])) turrets += g_ui->ut_turret(u);
+				for (int i = 0; i != 3; ++i) {
+					press(kSquare, kR);
+					for (auto id : g_ui->current_selection) {
+						auto* u = g_ui->get_unit(id);
+						taken += g_ui->ut_turret(u);
+						picked += std::find(machines.begin(), machines.end(), u) != machines.end();
+					}
+				}
+				const bwgame::xy at = on_screen(machines[0]);
+				for (auto* u : Picks::around(at.x, at.y, 150)) taken += g_ui->ut_turret(u);
+				if (auto* u = Picks::near(at.x, at.y)) taken += g_ui->ut_turret(u);
+				check(machines.size() == 4 && turrets == 4 && picked >= 4 && !taken, "tanks and goliaths are taken, not their turrets: " + std::to_string(picked) + ", " + std::to_string(taken));
+				for (auto* u : machines) g_ui->kill_unit(u);
+				wait(30);
+			}
+
 			// The idle workers, in turn.
 			for (auto* u : workers) if (!g_ui->unit_dying(u)) g_ui->set_unit_order(u, g_ui->get_order_type(bwgame::Orders::Harvest1), nullptr);
 			int idle = 0;

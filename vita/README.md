@@ -303,6 +303,21 @@ Sticks (2026-12-07, jugés trop lents sur console) : pointeur 1 000 px/s à fond
 creuse à mi-course. `controls_test` : l'écran traversé en 37 images (0,6 s, 89 avant), une poussée
 d'un quart déplace de 22 px en une demi-seconde.
 
+## Captures et version 0.02 (2026-12-22)
+
+- `tests/shots.cpp` (PC) : des ordinateurs jouent entre eux, l'image est prise du côté d'une race au plus
+  fort des tirs. `shots DONNEES CARTE SORTIE GRAINE MINUTES RACE` ; une partie de 20 minutes : moins de 3 s.
+  Captures choisies, en anglais : `dist/vita/captures/`. Elles montrent les images du jeu de Blizzard.
+- Corrigé : « The New Dominion » (Zergs 3) avec les CD anglais. Un bloc d'une voix du briefing contient plus
+  d'échantillons que sa place et le moteur refusait le fichier ; il s'arrête maintenant au bloc plein
+  (`stop_full_sound_blocks`, `prepare.py`). Les CD français passaient déjà par `campaign.mpq`.
+- `campaign_test` sur les 64 missions, CD anglais : 0 échec. `controls_test` : chars et Goliaths pris sans
+  leur tourelle.
+- VPK : `StarDroid-2026-12-22-v0.02.vpk` (pour soi) et `StarDroid-Vita-public.vpk` (0.02).
+- Images du VPK public (icône, fond, LiveArea) : `vita/art/`, dessinées par le calcul par `vita/art/art.cpp`,
+  sans rien prendre au jeu ni à une banque d'images. Pour les refaire : `g++ -O2 -std=c++17 vita/art/art.cpp -o art`,
+  `art DOSSIER` (15 s), puis `python vita/livearea.py --own DOSSIER` (PNG de 256 couleurs, demandés par la Vita).
+
 ## Sélection rapide (2026-12-22)
 
 `src/selection.h` et `src/controls.h`. Seule la sélection locale change, comme par un clic : le moteur
